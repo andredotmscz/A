@@ -1,0 +1,3 @@
+- Optimized code to reduce lines
+- Reformatted
+- Tuning and adjustment guides

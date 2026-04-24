@@ -1,0 +1,183 @@
+=============================================================================
+  31-EDO MICROTONAL SYNTH — TUNING GUIDE
+  Edit the synth's values safely without touching the main logic.
+=============================================================================
+
+This file explains every adjustable parameter in the synth.
+All values live in the SynthConfig __init__ method in synth_final.py.
+
+
+=============================================================================
+  1. BASE FREQUENCY (pitch of the whole instrument)
+=============================================================================
+
+  self.base_freq = 440.0
+
+  440.0 Hz = A4, the international concert pitch standard.
+  Raise this number to tune the instrument UP.
+  Lower this number to tune the instrument DOWN.
+
+  Common alternative tunings:
+    432.0   -- "432 Hz tuning" used by some musicians
+    415.0   -- Baroque period pitch (about a semitone lower)
+    466.0   -- A quarter-tone above concert pitch
+
+  Note: this shifts the ENTIRE keyboard uniformly.
+        Use the octave keys (1-6) during play for real-time octave shifts.
+
+
+=============================================================================
+  2. VIBRATO (pitch wobble)
+=============================================================================
+
+  These three values live in SynthEngine.__init__:
+
+    self.vibrato_rate  = 5.0    # wobble speed in Hz
+    self.vibrato_depth = 0.0    # wobble width (0 = off)
+    self.vibrato_speed = 2.0    # how fast depth changes when keys 7/8 held
+
+  RATE  -- how many times per second the pitch wobbles.
+           Range to try: 3.0 (slow, romantic) to 8.0 (fast, nervous).
+           Classical violin vibrato sits around 5.0-6.0.
+
+  DEPTH -- how wide the pitch swings.
+           0.0  = no vibrato.
+           0.01 = subtle.
+           0.03 = moderate, clearly audible.
+           0.05 = maximum (hard limit built in to prevent detuning).
+           DO NOT set above 0.05 — it sounds out of tune.
+
+  SPEED -- how fast the depth ramps when you hold key 8 (up) or 7 (down).
+           2.0 is a comfortable ramp. Raise to 5.0 for faster response.
+
+  LIVE CONTROL: Hold key 8 to increase depth, key 7 to decrease.
+                Depth returns to wherever you left it — it does NOT reset.
+                To reset to zero between sessions, set vibrato_depth = 0.0 here.
+
+
+=============================================================================
+  3. TREMOLO (volume / amplitude wobble)
+=============================================================================
+
+  These three values live in SynthEngine.__init__:
+
+    self.tremolo_rate  = 5.0    # pulse speed in Hz
+    self.tremolo_depth = 0.0    # pulse depth (0 = off)
+    self.tremolo_speed = 2.0    # how fast depth changes when keys 9/0 held
+
+  RATE  -- how many times per second the volume pulses.
+           Range to try: 3.0 (slow swell) to 10.0 (fast tremolo effect).
+           Guitar amplifier tremolo is typically 4.0-7.0.
+
+  DEPTH -- how strong the volume swing is.
+           0.0 = no tremolo.
+           0.3 = gentle pulsing.
+           0.8 = strong, clearly pumping.
+           1.0 = maximum (can reach full silence at the trough).
+
+  SPEED -- ramp speed when key 0 (up) or 9 (down) is held.
+
+  LIVE CONTROL: Hold key 0 to increase depth, key 9 to decrease.
+
+
+=============================================================================
+  4. ADSR ENVELOPE (shape of each note's volume over time)
+=============================================================================
+
+  These values live in SynthConfig.__init__:
+
+    self.attack_time   = 0.02
+    self.decay_time    = 0.15
+    self.sustain_level = 0.70
+    self.release_time  = 0.25
+
+  WHAT EACH STAGE DOES:
+    Attack  -- time (seconds) for a note to fade IN from silence to peak volume.
+               0.001 = instant (organ, harpsichord feel).
+               0.02  = very fast (piano feel).
+               0.25  = slow fade-in (pad / string feel).
+
+    Decay   -- time (seconds) to fall from peak down to the sustain level.
+               Short decay = punchy, percussive.
+               Long decay  = smooth, gradual settling.
+
+    Sustain -- the volume held while the key stays pressed (0.0 to 1.0).
+               1.0  = stays at full volume (organ).
+               0.7  = moderate hold (piano-like).
+               0.0  = falls to silence while key is held (pluck / pizzicato).
+
+    Release -- time (seconds) to fade OUT after the key is released.
+               0.05 = almost instant stop.
+               0.25 = natural, short tail.
+               1.0  = long lingering fade (reverb-like feel).
+
+  CLICK-SAFE MINIMUMS:
+    Attack  >= 0.002s  (2 ms)   -- below this causes an audible click at note start
+    Decay   >= 0.005s  (5 ms)
+    Release >= 0.005s  (5 ms)   -- below this causes a click when the note ends
+    The synth automatically enforces these floors when cycling presets.
+    If you set values here directly, keep them above these minimums.
+
+  BUILT-IN PRESETS (cycle with = key):
+    original  A:0.020  D:0.15  S:0.70  R:0.25  (default piano-like)
+    pluck     A:0.002  D:0.08  S:0.20  R:0.08  (guitar / harp)
+    pad       A:0.250  D:0.40  S:0.80  R:0.60  (slow string swell)
+    organ     A:0.001  D:0.01  S:1.00  R:0.02  (instant on/off)
+
+
+=============================================================================
+  5. DELAY / ECHO EFFECT
+=============================================================================
+
+  These values live in SynthConfig.__init__:
+
+    self.delay_enabled  = False
+    self.delay_time     = 0.22
+    self.delay_feedback = 0.35
+    self.delay_mix      = 0.22
+
+  DELAY_TIME  -- gap (seconds) before the echo repeats.
+                 0.10 = tight, room-like echo.
+                 0.22 = medium echo (matches 16th note at ~136 BPM).
+                 0.50 = long, spacious echo.
+
+  DELAY_FEEDBACK -- how much of each echo feeds back to create more echoes.
+                    0.0  = single echo only, no tail.
+                    0.35 = moderate repeating tail.
+                    0.70 = long, many echoes.
+                    KEEP BELOW 0.85 — above that the tail never decays.
+
+  DELAY_MIX -- balance between the dry signal and the echo.
+               0.0  = completely dry (no echo heard).
+               0.22 = subtle echo blend (default).
+               0.5  = equal dry and wet.
+               1.0  = only the echo (dry signal removed) -- not recommended.
+
+  Toggle delay on/off with ] key.
+
+
+=============================================================================
+  6. MASTER VOLUME
+=============================================================================
+
+    self.amplitude = 0.18
+
+  0.18 is conservative to avoid clipping when many notes play at once.
+  Safe range: 0.05 (very quiet) to 0.30 (loud, may clip with many notes).
+  Do not raise above 0.40 — the output will distort.
+
+
+=============================================================================
+  7. AUDIO BLOCK SIZE (latency vs CPU trade-off)
+=============================================================================
+
+    self.block_size = 512
+
+  Smaller value = lower latency (faster key response) but more CPU load.
+  Larger value  = more stable audio on slow machines but sluggish feel.
+
+  Recommended values:
+    128  -- very low latency, needs a fast machine
+    256  -- low latency, good for most modern machines
+    512  -- default, safe on almost all hardware
+    1024 -- use if you hear crackle or dropout

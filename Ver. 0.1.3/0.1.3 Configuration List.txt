@@ -1,0 +1,2 @@
+Toggleable:
+- Timbre (Sine, Warm, Bright, Hollow, Square

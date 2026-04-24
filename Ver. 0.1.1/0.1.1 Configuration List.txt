@@ -1,0 +1,4 @@
+Toggleable:
+- Sustain
+- Vibrato (Low level)
+- Tremolo (Low level)

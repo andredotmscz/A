@@ -1,0 +1,4 @@
+Toggleable:
+- Articulation (ADSR: Attack, Delay, Sustain, Release)
+- Recording (Underflow error occurance)
+- Delay/Reverb
